@@ -216,6 +216,23 @@ export const registerPublicRoutes: FastifyPluginAsync<PublicRouteDeps> = async (
     },
   );
 
+  // Internal nginx auth_request target. Returns 204 when the group exists,
+  // 403 otherwise so nginx can serve the branded 404 page.
+  app.get("/api/v1/public/group-check", async (req, reply) => {
+    reply.header("Cache-Control", "no-store");
+    const raw = req.headers["x-original-uri"];
+    if (typeof raw !== "string") return reply.code(403).send();
+    const path = raw.split("?")[0] ?? "";
+    const match = /^\/group\/([^/]+)\/([^/]+)\/?$/.exec(path);
+    if (!match) return reply.code(403).send();
+    const data = await repos.getGroupBySlug(
+      decodeURIComponent(match[1]!),
+      decodeURIComponent(match[2]!),
+    );
+    if (!data) return reply.code(403).send();
+    return reply.code(204).send();
+  });
+
   app.get<{ Params: { id: string } }>("/api/v1/cameras/:id/latest", async (req, reply) => {
     const cam = await repos.getPublicCamera(req.params.id);
     if (!cam) return reply.code(404).type("application/problem+json").send(notFound());

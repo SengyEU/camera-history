@@ -25,6 +25,7 @@ export interface Tenant {
   billingGraceUntil: Date | null;
   isPilot: boolean;
   pilotUntil: Date | null;
+  createdAt: Date;
 }
 
 export interface BillingPatch {

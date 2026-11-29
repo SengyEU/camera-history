@@ -79,6 +79,7 @@ export function createFakeRepos(seed: Partial<FakeDb> = {}): Repos & { db: FakeD
         billingGraceUntil: input.billingGraceUntil ?? null,
         isPilot: input.isPilot ?? false,
         pilotUntil: input.pilotUntil ?? null,
+        createdAt: new Date(),
       };
       db.tenants.push(tenant);
       return tenant;
@@ -95,6 +96,7 @@ export function createFakeRepos(seed: Partial<FakeDb> = {}): Repos & { db: FakeD
         billingGraceUntil: tenantInput.billingGraceUntil ?? null,
         isPilot: tenantInput.isPilot ?? false,
         pilotUntil: tenantInput.pilotUntil ?? null,
+        createdAt: new Date(),
       };
       const user: User = {
         id: randomUUID(),
@@ -115,6 +117,39 @@ export function createFakeRepos(seed: Partial<FakeDb> = {}): Repos & { db: FakeD
     },
     async getTenantBySlug(slug: string) {
       return db.tenants.find((t) => t.slug === slug) ?? null;
+    },
+    async listTenantsWithOwners(query = "") {
+      const q = query.trim().toLowerCase();
+      return db.tenants
+        .filter((tenant) => {
+          if (!q) return true;
+          const owner = db.users.find((user) => user.tenantId === tenant.id);
+          return (
+            tenant.name.toLowerCase().includes(q) ||
+            tenant.slug.toLowerCase().includes(q) ||
+            (owner?.email.toLowerCase().includes(q) ?? false)
+          );
+        })
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .slice(0, 50)
+        .map((tenant) => {
+          const owner = db.users.find((user) => user.tenantId === tenant.id) ?? null;
+          return {
+            id: tenant.id,
+            name: tenant.name,
+            slug: tenant.slug,
+            packageCode: tenant.packageCode,
+            isPilot: tenant.isPilot,
+            pilotUntil: tenant.pilotUntil,
+            billingStatus: tenant.billingStatus,
+            ownerEmail: owner?.email ?? null,
+            cameraCount: db.cameras.filter((camera) => camera.tenantId === tenant.id).length,
+            createdAt: tenant.createdAt,
+          };
+        });
+    },
+    async getTenantOwner(tenantId: string) {
+      return db.users.find((user) => user.tenantId === tenantId) ?? null;
     },
     async createUser(input: NewUser): Promise<User> {
       const user: User = {

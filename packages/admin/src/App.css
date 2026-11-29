@@ -2417,3 +2417,190 @@ button.link:hover {
 .billing-default-plan .panel-head {
   margin-bottom: 8px;
 }
+
+/* Internal tenant admin */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--glacier);
+  color: var(--color-white);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+a.button:hover {
+  background: var(--glacier-deep);
+  text-decoration: none;
+}
+
+a.button.secondary {
+  background: var(--surface);
+  color: var(--glacier-deep);
+  border-color: var(--line);
+}
+
+a.button.secondary:hover {
+  background: var(--glacier-weak);
+}
+
+.impersonation-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--theme-midnight-line);
+  border-radius: var(--radius);
+  background: var(--color-night);
+  color: var(--color-on-dark);
+  font-size: 0.85rem;
+}
+
+.impersonation-banner strong {
+  color: var(--color-white);
+}
+
+.impersonation-banner button.secondary {
+  flex: none;
+  background: transparent;
+  color: var(--color-on-dark);
+  border-color: color-mix(in srgb, var(--color-on-dark) 24%, transparent);
+}
+
+.impersonation-banner button.secondary:hover {
+  background: var(--theme-midnight-surface);
+}
+
+.internal-search {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.internal-search .field {
+  flex: 1;
+  max-width: 420px;
+}
+
+.internal-form {
+  display: grid;
+  gap: 14px;
+  max-width: 560px;
+}
+
+.internal-form .field,
+.internal-search .field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.internal-form .field input,
+.internal-form .field select,
+.internal-search .field input {
+  width: 100%;
+}
+
+.internal-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--snow);
+  font-size: 0.85rem;
+}
+
+.internal-check input {
+  width: auto;
+  margin-top: 3px;
+}
+
+.internal-check > span {
+  display: grid;
+  gap: 2px;
+}
+
+.internal-check strong {
+  font-size: 0.9rem;
+}
+
+.internal-check span span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.internal-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.internal-summary > div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--snow);
+}
+
+.internal-summary dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.internal-summary dd {
+  margin: 3px 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.internal-password {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--snow);
+  font-size: 0.85rem;
+}
+
+.internal-password > span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.internal-password code {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-technical);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .impersonation-banner,
+  .internal-search {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .internal-search .field {
+    max-width: none;
+  }
+}

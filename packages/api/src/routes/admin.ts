@@ -14,6 +14,7 @@ import {
   rfc7807,
 } from "@ch/core";
 import type { AppDeps } from "../app.js";
+import { previewFeed } from "../feedPreview.js";
 import { requireAuth } from "../plugins/auth.js";
 
 const FEED_TYPES = [
@@ -357,6 +358,19 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AppDeps) {
     };
   });
 
+  app.get("/api/v1/admin/cameras/:id/feed-preview", { preHandler: pre }, async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const camera = await deps.repos.getCameraById(id);
+    if (!camera || camera.tenantId !== req.user!.tenantId) {
+      return reply.code(404).type("application/problem+json").send(notFound());
+    }
+    const preview = await previewFeed(camera, deps.cfg);
+    return reply
+      .header("Cache-Control", "no-store")
+      .type(preview.contentType)
+      .send(preview.buffer);
+  });
+
   app.get("/api/v1/admin/groups", { preHandler: pre }, async (req) => {
     return { groups: await deps.repos.listGroups(req.user!.tenantId) };
   });
@@ -435,17 +449,19 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AppDeps) {
   app.get("/api/v1/admin/tenant", { preHandler: pre }, async (req, reply) => {
     const t = await deps.repos.getTenantById(req.user!.tenantId);
     if (!t) return reply.code(404).type("application/problem+json").send(rfc7807(404, "not_found", "Tenant not found"));
+    const owner = await deps.repos.getTenantOwner(t.id);
     return {
       tenant: {
         id: t.id,
         name: t.name,
         slug: t.slug,
-        email: req.user!.email,
+        email: owner?.email ?? req.user!.email,
         packageCode: t.packageCode,
         cameraLimit: cameraLimitForPackage(t.packageCode),
         billingStatus: t.billingStatus,
         isPilot: t.isPilot,
         pilotUntil: t.pilotUntil,
+        impersonatedBy: req.user!.impersonatedBy ?? null,
       },
     };
   });

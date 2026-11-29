@@ -58,13 +58,14 @@ Když e-mail nedorazí: zkontrolovat spam, pak použít „Resend“ na obrazovc
 
 ### 2b. Assisted
 
-Admin UI na vytvoření cizího tenanta zatím není. Assisted dnes znamená:
+V adminu je interní stránka **Internal → New tenant** (`#/internal/tenants/new`) dostupná jen pro `INTERNAL_EMAILS`:
 
-1. Zaregistrovat tenant na pilotův e-mail s dočasným heslem (nebo přes DB, ale to je poslední možnost).
-2. Pilot musí ověřit e-mail; bez toho se nepřihlásí.
-3. Po ověření se přihlásit, přidat kamery a skupinu, předat přístup.
+1. Vyplnit název, workspace URL, e-mail, balíček.
+2. Nechat zaškrtnutý **Pilot** (3 měsíce zdarma), nebo vypnout.
+3. Admin vygeneruje demo heslo a zobrazí ho jednou. E-mail se neposílá a uživatel je rovnou ověřený.
+4. Pilotovi předat přihlašovací e-mail a demo heslo; po přihlášení si ho může změnit v Account.
 
-Tohle je třecí místo — viz „Gaps“ níže. Pro první piloty je bezpečnější self-serve s doprovodem.
+Pro úpravy používá admin **Internal → Tenants**, najde tenanta podle e-mailu a klikne **Open tenant**. Přepne se do jeho kamer a skupin; nahoře je banner s **Exit tenant**. Billing je v tomto režimu skrytý.
 
 ## 3. Kamery
 
@@ -89,7 +90,7 @@ Před uložením ověřit feed URL v prohlížeči nebo `curl`:
 curl -sS -L -o /tmp/feed.jpg -w '%{http_code} %{content_type} %{size_download}\n' '<FEED_URL>'
 ```
 
-Očekávej `200 image/jpeg` (nebo odpovídající typ). Admin zatím nemá náhled feedu před prvním snímkem.
+Očekávej `200 image/jpeg` (nebo odpovídající typ). Když kamera ještě nemá uložený snímek, editor zkusí stáhnout živý feed. U `mjpeg`, `hls` a `rtsp` zobrazí „Live preview not available yet“.
 
 ## 4. První snímek
 
@@ -173,11 +174,11 @@ Testováno na produkci s dočasným tenantem `Dry Run Pilot` (poté smazán):
 ### Gaps a třecí místa
 
 1. **Noční snímek je ve widgetu skrytý.** První snímek před svítáním se uloží, ale při `showNight=false` widget ukáže prázdný stav. Pro první piloty plánovat onboarding na denní čas, nebo na začátku zapnout `showNight`.
-2. **Admin nemá náhled feedu před prvním snímkem.** Feed je potřeba ověřit ručně přes `curl`/prohlížeč.
-3. **Widget stránka vrací 200 i pro neexistující skupinu.** Kontrolovat group API, ne HTTP status widgetu.
-4. **Assisted onboarding nemá admin UI.** Vytvoření tenanta pro pilota je dnes jen registrace nebo DB. Zvážit interní „create tenant“ flow.
+2. ~~**Admin nemá náhled feedu před prvním snímkem.**~~ Opraveno: editor zobrazí živý feed, dokud není uložený snímek.
+3. ~~**Widget stránka vrací 200 i pro neexistující skupinu.**~~ Opraveno: nginx ověří skupinu přes API a vrátí branded 404.
+4. ~~**Assisted onboarding nemá admin UI.**~~ Opraveno: Internal → New tenant a Open tenant.
 5. **Invite kód je jeden globální.** Pro 10–20 pilotů to jde, ale není per-lead; kdo kód zná, může si založit pilotní tenant.
-6. **Deliverability:** notifikace z kontaktního formuláře skončily u `marek@` ve spamu. U pilotů je potřeba zmínit kontrolu spamu a případně řešit SPF/DKIM/DMARC.
+6. **Deliverability:** notifikace z kontaktního formuláře skončily u `marek@` ve spamu. DKIM CNAME pro `szn1/2/3` už v Cloudflare jsou; maily mezi schránkami na Seznamu DKIM nemají, takže u `marek@` může pomoct whitelist/filtr.
 7. **Právní minimum chybí.** Runbook používá placeholdery; před prvním pilotem doplnit privacy, DPA, AUP, cookies a clickwrap.
 
 ## 9. Cleanup po dry runu

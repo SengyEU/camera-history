@@ -1,5 +1,8 @@
+import { randomBytes } from "node:crypto";
+import argon2 from "@node-rs/argon2";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
+  DEFAULT_PACKAGE,
   HttpError,
   LEAD_ACTIVITY_TYPES,
   LEAD_ARCHIVEABLE,
@@ -12,6 +15,7 @@ import {
   isLeadPriority,
   isLeadProposalStatus,
   isLeadStatus,
+  isPackageCode,
   leadPackageForCameraCount,
   rfc7807,
   slugify,
@@ -24,7 +28,11 @@ import {
   type NewLead,
 } from "@ch/core";
 import type { AppDeps } from "../app.js";
-import { requireAuth } from "../plugins/auth.js";
+import {
+  clearImpersonationCookie,
+  requireAuth,
+  setImpersonationCookie,
+} from "../plugins/auth.js";
 
 const MAX_NAME = 200;
 const MAX_TEXT = 5000;
@@ -149,6 +157,15 @@ function readEnum<T extends string>(
     throw new HttpError(400, "bad_request", `${key} must be one of ${allowed.join(", ")}`);
   }
   return value;
+}
+
+function generateDemoPassword(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  let password = "A1";
+  for (const byte of randomBytes(14)) {
+    password += alphabet[byte % alphabet.length];
+  }
+  return password;
 }
 
 function readEmail(body: Body): string | undefined {
@@ -615,6 +632,109 @@ export function registerInternalRoutes(app: FastifyInstance, deps: AppDeps) {
         }
       }
       return { created, updated, skipped, errors };
+    },
+  );
+
+  app.get("/api/v1/internal/tenants", { preHandler: pre, config: { rateLimit: RATE_LIMIT } }, async (req) => {
+    const query = typeof (req.query as { q?: unknown }).q === "string" ? (req.query as { q: string }).q : "";
+    return { tenants: await deps.repos.listTenantsWithOwners(query) };
+  });
+
+  app.post(
+    "/api/v1/internal/tenants",
+    { preHandler: pre, config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const body = (req.body ?? {}) as Body;
+      const name = readRequiredString(body, "name", 80);
+      const slug = readRequiredString(body, "slug", 40);
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+        throw new HttpError(
+          400,
+          "bad_request",
+          "slug must contain lowercase letters, numbers and single dashes",
+        );
+      }
+      const email = readEmail(body);
+      if (!email) throw new HttpError(400, "bad_request", "email is required");
+      const packageCode = readString(body, "packageCode", 20) ?? DEFAULT_PACKAGE;
+      if (!isPackageCode(packageCode)) {
+        throw new HttpError(400, "bad_request", "unknown package");
+      }
+      const isPilot = readBool(body, "isPilot") ?? true;
+      if (await deps.repos.getTenantBySlug(slug)) {
+        throw new HttpError(409, "conflict", "tenant slug already taken");
+      }
+      if (await deps.repos.getUserByEmail(email)) {
+        throw new HttpError(409, "conflict", "email already registered");
+      }
+
+      const password = generateDemoPassword();
+      const pilotUntil = isPilot
+        ? new Date(Date.now() + deps.cfg.pilot.durationDays * 24 * 60 * 60 * 1000)
+        : null;
+      const created = await deps.repos.createTenantWithUser({
+        tenant: { name, slug, packageCode, isPilot, pilotUntil },
+        user: { email, passwordHash: await argon2.hash(password), role: "owner" },
+      });
+      await deps.repos.markEmailVerified(created.user.id, new Date());
+      req.log.info(
+        { actor: req.user!.email, tenantId: created.tenant.id, slug, isPilot },
+        "internal tenant created",
+      );
+      return reply.code(201).send({
+        tenant: {
+          id: created.tenant.id,
+          name: created.tenant.name,
+          slug: created.tenant.slug,
+          packageCode: created.tenant.packageCode,
+          isPilot: created.tenant.isPilot,
+          pilotUntil: created.tenant.pilotUntil,
+        },
+        user: { id: created.user.id, email: created.user.email },
+        password,
+      });
+    },
+  );
+
+  app.post(
+    "/api/v1/internal/tenants/:id/impersonate",
+    { preHandler: pre, config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const tenant = await deps.repos.getTenantById(id);
+      if (!tenant) throw new HttpError(404, "not_found", "tenant not found");
+      const owner = await deps.repos.getTenantOwner(tenant.id);
+      if (!owner) throw new HttpError(404, "not_found", "tenant has no user");
+      const token = app.jwt.sign(
+        {
+          sub: owner.id,
+          tenantId: tenant.id,
+          email: req.user!.email,
+          role: "owner",
+          kind: "access",
+          imp: true,
+        },
+        { expiresIn: 30 * 60 },
+      );
+      setImpersonationCookie(reply, token, 30 * 60);
+      req.log.info(
+        { actor: req.user!.email, tenantId: tenant.id, slug: tenant.slug },
+        "internal tenant impersonation started",
+      );
+      return {
+        tenant: { id: tenant.id, name: tenant.name, slug: tenant.slug },
+        user: { email: owner.email },
+      };
+    },
+  );
+
+  app.post(
+    "/api/v1/internal/impersonation/stop",
+    { preHandler: pre, config: { rateLimit: RATE_LIMIT } },
+    async (req, reply) => {
+      clearImpersonationCookie(reply);
+      req.log.info({ actor: req.user?.email }, "internal tenant impersonation stopped");
+      return reply.code(204).send();
     },
   );
 }

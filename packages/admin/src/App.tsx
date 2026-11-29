@@ -9,6 +9,7 @@ import { cameraEmbedId, cameraEmbedSrc, embedSnippet } from "./embed";
 import { shortEmail } from "./email";
 import { formatAge, formatDate, formatDateTime } from "./format";
 import { GroupEditor, GroupsView, type GroupInput } from "./Groups";
+import { InternalTenantsPage } from "./InternalTenants";
 import { PageHeader } from "./PageHeader";
 import { PluginsPage } from "./Plugins";
 import { SLUG_RE, slugify } from "./slug";
@@ -47,11 +48,12 @@ const emptyInput = (): CameraInput => ({
   showNight: false,
 });
 
-function currentView(): "cameras" | "groups" | "billing" | "account" | "plugins" {
+function currentView(): "cameras" | "groups" | "billing" | "account" | "plugins" | "internal" {
   if (window.location.hash.startsWith("#/billing")) return "billing";
   if (window.location.hash.startsWith("#/groups")) return "groups";
   if (window.location.hash.startsWith("#/account")) return "account";
   if (window.location.hash.startsWith("#/plugins")) return "plugins";
+  if (window.location.hash.startsWith("#/internal/tenants")) return "internal";
   return "cameras";
 }
 
@@ -137,6 +139,9 @@ function CameraForm({
   const [groupMemberships, setGroupMemberships] = useState<Record<string, boolean>>({});
   const [initialMemberships, setInitialMemberships] = useState<Record<string, boolean>>({});
   const previewRef = useRef<HTMLIFrameElement | null>(null);
+  const [previewState, setPreviewState] = useState<"loading" | "latest" | "none">("loading");
+  const [livePreviewUrl, setLivePreviewUrl] = useState<string | null>(null);
+  const [livePreviewError, setLivePreviewError] = useState<string | null>(null);
   const [themeSaveState, setThemeSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const savedThemeRef = useRef(
     JSON.stringify({ theme: initial.theme, colors: initial.themeColors ?? null }),
@@ -190,6 +195,59 @@ function CameraForm({
   useEffect(() => {
     postPreviewTheme();
   }, [postPreviewTheme]);
+
+  useEffect(() => {
+    if (!cameraId) {
+      setPreviewState("loading");
+      setLivePreviewUrl(null);
+      setLivePreviewError(null);
+      return;
+    }
+    let active = true;
+    let objectUrl: string | null = null;
+    setPreviewState("loading");
+    setLivePreviewUrl(null);
+    setLivePreviewError(null);
+    api
+      .preview(cameraId)
+      .then(async (data) => {
+        if (!active) return;
+        if (data.latest) {
+          setPreviewState("latest");
+          return;
+        }
+        setPreviewState("none");
+        const res = await fetch(`/api/v1/admin/cameras/${cameraId}/feed-preview`, {
+          credentials: "include",
+        });
+        if (!res.ok) {
+          let detail = "Live preview not available yet";
+          try {
+            const body = (await res.json()) as { detail?: string };
+            if (typeof body.detail === "string") detail = body.detail;
+          } catch {
+            // keep the default message
+          }
+          throw new Error(detail);
+        }
+        const blob = await res.blob();
+        objectUrl = URL.createObjectURL(blob);
+        if (!active) {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+          return;
+        }
+        setLivePreviewUrl(objectUrl);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setLivePreviewError(err instanceof Error ? err.message : "Live preview not available yet");
+      });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [cameraId]);
 
   useEffect(() => {
     if (!cameraId) return;
@@ -720,18 +778,48 @@ function CameraForm({
             <span className="ts-chip">PREVIEW</span>
           </div>
           {cameraId && tenantSlug ? (
-            <iframe
-              ref={previewRef}
-              data-testid="camera-preview"
-              src={`${window.location.origin}/widget/${tenantSlug}/${cameraId}?${
-                input.theme === "custom" ? "" : `theme=${encodeURIComponent(input.theme)}&`
-              }noembed=1`}
-              onLoad={postPreviewTheme}
-              title="Camera preview"
-              loading="lazy"
-              data-camera-history-preview="1"
-              style={{ width: "100%", height: 520, border: 0, borderRadius: 8 }}
-            />
+            <div className="camera-preview-frame">
+              {livePreviewUrl && (
+                <img
+                  src={livePreviewUrl}
+                  alt={`${initial.name || "Camera"} live feed preview`}
+                  data-testid="camera-preview-live"
+                  style={{
+                    width: "100%",
+                    height: 520,
+                    objectFit: "contain",
+                    borderRadius: 8,
+                    background: "var(--color-night)",
+                  }}
+                />
+              )}
+              {previewState === "none" && !livePreviewUrl && !livePreviewError && (
+                <p className="field-hint">Loading live preview…</p>
+              )}
+              {livePreviewError && (
+                <p className="field-hint" data-testid="camera-preview-error">
+                  {livePreviewError}
+                </p>
+              )}
+              <iframe
+                ref={previewRef}
+                data-testid="camera-preview"
+                src={`${window.location.origin}/widget/${tenantSlug}/${cameraId}?${
+                  input.theme === "custom" ? "" : `theme=${encodeURIComponent(input.theme)}&`
+                }noembed=1`}
+                onLoad={postPreviewTheme}
+                title="Camera preview"
+                loading="lazy"
+                data-camera-history-preview="1"
+                style={{
+                  display: livePreviewUrl || livePreviewError ? "none" : "block",
+                  width: "100%",
+                  height: 520,
+                  border: 0,
+                  borderRadius: 8,
+                }}
+              />
+            </div>
           ) : (
             <p className="field-hint">Save the camera to see its live preview.</p>
           )}
@@ -1066,7 +1154,12 @@ export function App() {
     pilotUntil: string | null;
     packageCode: string;
   } | null>(null);
-  const [view, setView] = useState<"cameras" | "groups" | "billing" | "account" | "plugins">(currentView);
+  const [view, setView] = useState<"cameras" | "groups" | "billing" | "account" | "plugins" | "internal">(currentView);
+  const [internalMode, setInternalMode] = useState<"list" | "create">(() =>
+    window.location.hash.startsWith("#/internal/tenants/new") ? "create" : "list",
+  );
+  const [isInternal, setIsInternal] = useState(false);
+  const [impersonatedBy, setImpersonatedBy] = useState<string | null>(null);
   const [registering, setRegistering] = useState(() => window.location.hash.startsWith("#/register"));
   const [checkEmail, setCheckEmail] = useState(() => window.location.hash.startsWith("#/check-email"));
   const [forgotPassword, setForgotPassword] = useState(() =>
@@ -1107,6 +1200,7 @@ export function App() {
       setResetToken(resetTokenFromHash());
       setCameraRoute(parseCameraRoute(window.location.hash));
       setGroupRoute(parseGroupRoute(window.location.hash));
+      setInternalMode(window.location.hash.startsWith("#/internal/tenants/new") ? "create" : "list");
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -1161,6 +1255,26 @@ export function App() {
   }, [view, reloadGroups]);
 
   useEffect(() => {
+    if (email === null) {
+      setIsInternal(false);
+      setImpersonatedBy(null);
+      return;
+    }
+    let active = true;
+    api
+      .internalMe()
+      .then(() => {
+        if (active) setIsInternal(true);
+      })
+      .catch(() => {
+        if (active) setIsInternal(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [email]);
+
+  useEffect(() => {
     if (email === null) return;
     api
       .getTenant()
@@ -1168,6 +1282,7 @@ export function App() {
         setTenantSlug(t.slug);
         setTenantName(t.name);
         if (t.email) setAccountEmail(t.email);
+        setImpersonatedBy(t.impersonatedBy ?? null);
         setTenantCameraLimit(t.cameraLimit);
         setTenantBilling({
           billingStatus: t.billingStatus,
@@ -1179,6 +1294,7 @@ export function App() {
       .catch(() => {
         setTenantSlug("");
         setTenantName("");
+        setImpersonatedBy(null);
         setTenantBilling(null);
       });
   }, [email, view]);
@@ -1210,6 +1326,18 @@ export function App() {
     setSessionNotice(null);
     setAccountEmail("");
     setEmail(null);
+  };
+
+  const openTenant = async (id: string) => {
+    await api.impersonateTenant(id);
+    window.location.hash = "#/cameras";
+    window.location.reload();
+  };
+
+  const exitTenant = async () => {
+    await api.stopImpersonation();
+    window.location.hash = "#/internal/tenants";
+    window.location.reload();
   };
 
   const toInput = (cam: AdminCamera): CameraInput => ({
@@ -1511,15 +1639,22 @@ export function App() {
           <a href="#/groups" className={view === "groups" ? "active" : undefined} data-testid="nav-groups">
             Groups
           </a>
-          <a href="#/billing" className={view === "billing" ? "active" : undefined} data-testid="nav-billing">
-            Billing
-          </a>
+          {!impersonatedBy && (
+            <a href="#/billing" className={view === "billing" ? "active" : undefined} data-testid="nav-billing">
+              Billing
+            </a>
+          )}
           <a href="#/plugins" className={view === "plugins" ? "active" : undefined} data-testid="nav-plugins">
             Plugins
           </a>
           <a href="#/account" className={view === "account" ? "active" : undefined} data-testid="nav-account">
             Account
           </a>
+          {isInternal && (
+            <a href="#/internal/tenants" className={view === "internal" ? "active" : undefined} data-testid="nav-internal">
+              Internal
+            </a>
+          )}
         </nav>
         <div className={`topbar-account${pilotActive ? " has-pilot" : ""}`}>
           {pilotActive && (
@@ -1540,6 +1675,17 @@ export function App() {
           Sign out
         </button>
       </header>
+      {impersonatedBy && (
+        <div className="impersonation-banner" data-testid="impersonation-banner">
+          <span>
+            Viewing as <strong>{tenantName || "tenant"}</strong>
+            {accountEmail ? ` (${accountEmail})` : ""} — signed in as {impersonatedBy}.
+          </span>
+          <button type="button" className="secondary" onClick={() => void exitTenant()} data-testid="exit-tenant">
+            Exit tenant
+          </button>
+        </div>
+      )}
       <div className="notice-stack">
         {view !== "billing" && accountNotice}
         {groupNotice && (
@@ -1558,7 +1704,9 @@ export function App() {
           </p>
         )}
       </div>
-       {view === "billing" ? (
+       {view === "internal" ? (
+         <InternalTenantsPage mode={internalMode} onOpenTenant={openTenant} />
+       ) : view === "billing" ? (
          <BillingPage />
        ) : view === "plugins" ? (
          <PluginsPage tenantSlug={tenantSlug} />

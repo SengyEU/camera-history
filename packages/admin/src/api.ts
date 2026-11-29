@@ -67,6 +67,32 @@ export interface PreviewDto {
   latest: { id: string; timestamp: string; url: string } | null;
 }
 
+export interface InternalTenant {
+  id: string;
+  name: string;
+  slug: string;
+  packageCode: string;
+  isPilot: boolean;
+  pilotUntil: string | null;
+  billingStatus: BillingStatus;
+  ownerEmail: string | null;
+  cameraCount: number;
+  createdAt: string;
+}
+
+export interface CreateInternalTenantResult {
+  tenant: {
+    id: string;
+    name: string;
+    slug: string;
+    packageCode: string;
+    isPilot: boolean;
+    pilotUntil: string | null;
+  };
+  user: { id: string; email: string };
+  password: string;
+}
+
 export type BillingStatus = "none" | "active" | "past_due" | "unpaid" | "canceled";
 
 export interface BillingPackageDto {
@@ -271,6 +297,30 @@ export const api = {
         billingStatus: BillingStatus;
         isPilot: boolean;
         pilotUntil: string | null;
+        impersonatedBy?: string | null;
       };
     }>("/api/v1/admin/tenant").then((r) => r.tenant),
+  internalMe: () => json<{ email: string }>("/api/v1/internal/me"),
+  listInternalTenants: (query = "") =>
+    json<{ tenants: InternalTenant[] }>(
+      `/api/v1/internal/tenants${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`,
+    ).then((r) => r.tenants),
+  createInternalTenant: (input: {
+    name: string;
+    slug: string;
+    email: string;
+    packageCode: string;
+    isPilot: boolean;
+  }) =>
+    json<CreateInternalTenantResult>("/api/v1/internal/tenants", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  impersonateTenant: (id: string) =>
+    json<{ tenant: { id: string; name: string; slug: string }; user: { email: string } }>(
+      `/api/v1/internal/tenants/${id}/impersonate`,
+      { method: "POST" },
+    ),
+  stopImpersonation: () =>
+    json<undefined>("/api/v1/internal/impersonation/stop", { method: "POST" }),
 };

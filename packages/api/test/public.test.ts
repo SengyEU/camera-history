@@ -568,3 +568,33 @@ describe("public routes", () => {
   });
 
 });
+describe("public group check", () => {
+  it("returns 204 for an existing group and 403 otherwise", async () => {
+    const { app, repos } = makeApp();
+    const camera = await seedCamera(repos);
+    const group = await repos.createGroup(camera.tenantId, { name: "Main", slug: "main" });
+    await repos.setGroupCameras(group.id, [camera.id]);
+
+    const ok = await app.inject({
+      method: "GET",
+      url: "/api/v1/public/group-check",
+      headers: { "x-original-uri": "/group/acme/main?theme=midnight" },
+    });
+    expect(ok.statusCode).toBe(204);
+
+    const missing = await app.inject({
+      method: "GET",
+      url: "/api/v1/public/group-check",
+      headers: { "x-original-uri": "/group/acme/missing" },
+    });
+    expect(missing.statusCode).toBe(403);
+
+    const bad = await app.inject({
+      method: "GET",
+      url: "/api/v1/public/group-check",
+      headers: { "x-original-uri": "/asdasdas" },
+    });
+    expect(bad.statusCode).toBe(403);
+    await app.close();
+  });
+});

@@ -169,6 +169,66 @@ export function createRepos(db: Db): Repos {
       const [row] = await db.select().from(tenants).where(eq(tenants.slug, slug));
       return row ? toTenant(row) : null;
     },
+    async listTenantsWithOwners(query = "") {
+      const q = query.trim();
+      const pattern = `%${q}%`;
+      const filter = q
+        ? sql`(
+            t.name ILIKE ${pattern}
+            OR t.slug ILIKE ${pattern}
+            OR EXISTS (
+              SELECT 1 FROM users u2
+               WHERE u2.tenant_id = t.id AND u2.email ILIKE ${pattern}
+            )
+          )`
+        : sql`true`;
+      const result = await db.execute(sql`
+        SELECT
+          t.id,
+          t.name,
+          t.slug,
+          t.package_code,
+          t.is_pilot,
+          t.pilot_until,
+          t.billing_status,
+          t.created_at,
+          (
+            SELECT u.email FROM users u
+             WHERE u.tenant_id = t.id
+             ORDER BY u.created_at
+             LIMIT 1
+          ) AS owner_email,
+          (
+            SELECT count(*)::int FROM cameras c
+             WHERE c.tenant_id = t.id
+          ) AS camera_count
+        FROM tenants t
+        WHERE ${filter}
+        ORDER BY t.created_at DESC
+        LIMIT 50
+      `);
+      return (result.rows as Array<Record<string, unknown>>).map((row) => ({
+        id: String(row.id),
+        name: String(row.name),
+        slug: String(row.slug),
+        packageCode: String(row.package_code) as Tenant["packageCode"],
+        isPilot: Boolean(row.is_pilot),
+        pilotUntil: row.pilot_until ? new Date(row.pilot_until as string | Date) : null,
+        billingStatus: String(row.billing_status) as BillingStatus,
+        ownerEmail: row.owner_email ? String(row.owner_email) : null,
+        cameraCount: Number(row.camera_count ?? 0),
+        createdAt: new Date(row.created_at as string | Date),
+      }));
+    },
+    async getTenantOwner(tenantId: string) {
+      const [row] = await db
+        .select()
+        .from(users)
+        .where(eq(users.tenantId, tenantId))
+        .orderBy(asc(users.createdAt))
+        .limit(1);
+      return row ?? null;
+    },
     async createUser(input: NewUser): Promise<User> {
       const [row] = await db
         .insert(users)

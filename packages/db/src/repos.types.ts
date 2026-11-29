@@ -22,6 +22,19 @@ import type {
   User,
 } from "@ch/core";
 
+export interface InternalTenantSummary {
+  id: string;
+  name: string;
+  slug: string;
+  packageCode: Tenant["packageCode"];
+  isPilot: boolean;
+  pilotUntil: Date | null;
+  billingStatus: BillingStatus;
+  ownerEmail: string | null;
+  cameraCount: number;
+  createdAt: Date;
+}
+
 export interface Repos {
   createTenant(input: NewTenant): Promise<Tenant>;
   createTenantWithUser(input: {
@@ -30,6 +43,8 @@ export interface Repos {
   }): Promise<{ tenant: Tenant; user: User }>;
   getTenantById(id: string): Promise<Tenant | null>;
   getTenantBySlug(slug: string): Promise<Tenant | null>;
+  listTenantsWithOwners(query?: string): Promise<InternalTenantSummary[]>;
+  getTenantOwner(tenantId: string): Promise<User | null>;
   createUser(input: NewUser): Promise<User>;
   getUserById(id: string): Promise<User | null>;
   getUserByEmail(email: string): Promise<User | null>;

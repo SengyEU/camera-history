@@ -1487,3 +1487,68 @@ describe("camera deletion", () => {
     await (app as { close: () => Promise<void> }).close();
   });
 });
+
+describe("admin feed preview", () => {
+  it("returns a stored feed image preview", async () => {
+    const { app } = makeApp();
+    const cookie = await registerAndLogin(app);
+    const created = await app.inject({
+      method: "POST",
+      url: "/api/v1/admin/cameras",
+      headers: { cookie },
+      payload: {
+        name: "Static",
+        feedType: "static_url",
+        feedUrl: "https://example.com/cam.jpg",
+        timezone: "UTC",
+      },
+    });
+    const id = created.json().camera.id as string;
+    const originalFetch = globalThis.fetch;
+    const { vi } = await import("vitest");
+    vi.stubGlobal("fetch", async () =>
+      new Response(Buffer.from([0xff, 0xd8, 0xff, 0x00]), {
+        status: 200,
+        headers: { "content-type": "image/jpeg" },
+      }),
+    );
+    try {
+      const preview = await app.inject({
+        method: "GET",
+        url: `/api/v1/admin/cameras/${id}/feed-preview`,
+        headers: { cookie },
+      });
+      expect(preview.statusCode).toBe(200);
+      expect(preview.headers["content-type"]).toContain("image/jpeg");
+      expect(preview.rawPayload.length).toBe(4);
+    } finally {
+      vi.stubGlobal("fetch", originalFetch);
+    }
+    await app.close();
+  });
+
+  it("returns a clear message for stream feeds", async () => {
+    const { app } = makeApp();
+    const cookie = await registerAndLogin(app);
+    const created = await app.inject({
+      method: "POST",
+      url: "/api/v1/admin/cameras",
+      headers: { cookie },
+      payload: {
+        name: "HLS",
+        feedType: "hls",
+        feedUrl: "https://example.com/live.m3u8",
+        timezone: "UTC",
+      },
+    });
+    const id = created.json().camera.id as string;
+    const preview = await app.inject({
+      method: "GET",
+      url: `/api/v1/admin/cameras/${id}/feed-preview`,
+      headers: { cookie },
+    });
+    expect(preview.statusCode).toBe(501);
+    expect(preview.json().detail).toBe("Live preview not available yet");
+    await app.close();
+  });
+});

@@ -320,3 +320,162 @@ describe("CSV helpers", () => {
     expect(csvEscape('a,b"c')).toBe('"a,b""c"');
   });
 });
+
+describe("internal tenant admin", () => {
+  async function createTenant(
+    app: ReturnType<typeof makeApp>["app"],
+    cookie: string,
+    overrides: Record<string, unknown> = {},
+  ) {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/internal/tenants",
+      headers: { cookie },
+      payload: {
+        name: "Pilot Resort",
+        slug: "pilot-resort",
+        email: "owner@pilot.example",
+        packageCode: "starter",
+        isPilot: true,
+        ...overrides,
+      },
+    });
+    expect(res.statusCode).toBe(201);
+    return res.json() as {
+      tenant: { id: string; slug: string; isPilot: boolean; pilotUntil: string | null };
+      user: { id: string; email: string };
+      password: string;
+    };
+  }
+
+  it("creates a verified pilot tenant without sending email", async () => {
+    const { app, cookie } = await internalApp();
+    const created = await createTenant(app, cookie);
+    expect(created.tenant).toMatchObject({ slug: "pilot-resort", isPilot: true });
+    expect(created.tenant.pilotUntil).toBeTruthy();
+    expect(created.user.email).toBe("owner@pilot.example");
+    expect(created.password.length).toBeGreaterThanOrEqual(8);
+
+    const login = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      payload: { email: "owner@pilot.example", password: created.password },
+    });
+    expect(login.statusCode).toBe(200);
+
+    const list = await app.inject({
+      method: "GET",
+      url: "/api/v1/internal/tenants?q=owner%40pilot.example",
+      headers: { cookie },
+    });
+    expect(list.statusCode).toBe(200);
+    expect(list.json().tenants).toHaveLength(1);
+    expect(list.json().tenants[0]).toMatchObject({
+      slug: "pilot-resort",
+      ownerEmail: "owner@pilot.example",
+      isPilot: true,
+      cameraCount: 0,
+    });
+    await app.close();
+  });
+
+  it("can create a non-pilot tenant", async () => {
+    const { app, cookie } = await internalApp();
+    const created = await createTenant(app, cookie, {
+      slug: "plain-tenant",
+      email: "owner@plain.example",
+      isPilot: false,
+    });
+    expect(created.tenant.isPilot).toBe(false);
+    expect(created.tenant.pilotUntil).toBeNull();
+    await app.close();
+  });
+
+  it("impersonates a tenant and returns to the admin tenant", async () => {
+    const { app, cookie } = await internalApp();
+    const created = await createTenant(app, cookie);
+
+    const impersonate = await app.inject({
+      method: "POST",
+      url: `/api/v1/internal/tenants/${created.tenant.id}/impersonate`,
+      headers: { cookie },
+    });
+    expect(impersonate.statusCode).toBe(200);
+    const impersonationCookie = impersonate.cookies
+      .filter((item) => item.name === "ch_impersonate")
+      .map((item) => `${item.name}=${item.value}`)
+      .join("; ");
+    expect(impersonationCookie).toBeTruthy();
+
+    const tenant = await app.inject({
+      method: "GET",
+      url: "/api/v1/admin/tenant",
+      headers: { cookie: `${cookie}; ${impersonationCookie}` },
+    });
+    expect(tenant.statusCode).toBe(200);
+    expect(tenant.json().tenant).toMatchObject({
+      slug: "pilot-resort",
+      email: "owner@pilot.example",
+      impersonatedBy: "marek@example.com",
+    });
+
+    const stop = await app.inject({
+      method: "POST",
+      url: "/api/v1/internal/impersonation/stop",
+      headers: { cookie: `${cookie}; ${impersonationCookie}` },
+    });
+    expect(stop.statusCode).toBe(204);
+
+    const back = await app.inject({
+      method: "GET",
+      url: "/api/v1/admin/tenant",
+      headers: { cookie },
+    });
+    expect(back.json().tenant.slug).toBe("crm");
+    await app.close();
+  });
+
+  it("rejects non-internal users", async () => {
+    const { app } = makeApp();
+    const denied = await register(app, "owner@customer.example", "customer-deny");
+    const create = await app.inject({
+      method: "POST",
+      url: "/api/v1/internal/tenants",
+      headers: { cookie: denied },
+      payload: {
+        name: "Nope",
+        slug: "nope",
+        email: "nope@example.com",
+        packageCode: "starter",
+        isPilot: true,
+      },
+    });
+    expect(create.statusCode).toBe(404);
+    const list = await app.inject({
+      method: "GET",
+      url: "/api/v1/internal/tenants",
+      headers: { cookie: denied },
+    });
+    expect(list.statusCode).toBe(404);
+    await app.close();
+  });
+
+  it("rejects duplicate slugs and emails", async () => {
+    const { app, cookie } = await internalApp();
+    await createTenant(app, cookie);
+    const duplicate = await app.inject({
+      method: "POST",
+      url: "/api/v1/internal/tenants",
+      headers: { cookie },
+      payload: {
+        name: "Another",
+        slug: "pilot-resort",
+        email: "other@example.com",
+        packageCode: "starter",
+        isPilot: true,
+      },
+    });
+    expect(duplicate.statusCode).toBe(409);
+    await app.close();
+  });
+});
