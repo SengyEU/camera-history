@@ -1,0 +1,12 @@
+[Unit]
+Description=Camera History — backup freshness check
+After=network-online.target
+Wants=network-online.target
+OnFailure=camera-history-backup-alert@%p.service
+
+[Service]
+Type=oneshot
+User=root
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/home/ubuntu/camera-history/scripts/backup/check.sh
+TimeoutStartSec=5min

@@ -1,0 +1,9 @@
+[Unit]
+Description=Camera History — backup failure email for %i
+
+[Service]
+Type=oneshot
+User=root
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/home/ubuntu/camera-history/scripts/backup/alert.sh %i
+TimeoutStartSec=2min

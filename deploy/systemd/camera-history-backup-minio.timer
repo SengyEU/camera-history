@@ -1,0 +1,11 @@
+[Unit]
+Description=Camera History — MinIO mirror every 30 minutes
+
+[Timer]
+OnCalendar=*:10/30
+Persistent=true
+RandomizedDelaySec=60
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
