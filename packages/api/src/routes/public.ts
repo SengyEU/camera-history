@@ -225,10 +225,15 @@ export const registerPublicRoutes: FastifyPluginAsync<PublicRouteDeps> = async (
     const path = raw.split("?")[0] ?? "";
     const match = /^\/group\/([^/]+)\/([^/]+)\/?$/.exec(path);
     if (!match) return reply.code(403).send();
-    const data = await repos.getGroupBySlug(
-      decodeURIComponent(match[1]!),
-      decodeURIComponent(match[2]!),
-    );
+    let tenantSlug: string;
+    let groupSlug: string;
+    try {
+      tenantSlug = decodeURIComponent(match[1]!);
+      groupSlug = decodeURIComponent(match[2]!);
+    } catch {
+      return reply.code(403).send();
+    }
+    const data = await repos.getGroupBySlug(tenantSlug, groupSlug);
     if (!data) return reply.code(403).send();
     return reply.code(204).send();
   });

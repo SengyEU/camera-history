@@ -40,6 +40,10 @@ async function fetchImage(url: string, cfg: AppConfig): Promise<FeedPreview> {
         `feed returned ${contentType || "an unknown content type"} instead of an image`,
       );
     }
+    const declared = Number(res.headers.get("content-length") ?? "0");
+    if (Number.isFinite(declared) && declared > cfg.feed.maxBytes) {
+      throw new HttpError(502, "feed_too_large", `feed exceeded ${cfg.feed.maxBytes} bytes`);
+    }
     const buffer = Buffer.from(await res.arrayBuffer());
     if (buffer.length > cfg.feed.maxBytes) {
       throw new HttpError(502, "feed_too_large", `feed exceeded ${cfg.feed.maxBytes} bytes`);
