@@ -3,7 +3,7 @@ export interface PilotStory {
   name: string;
   /** One or two sentences about the camera they run and why. */
   caption: string;
-  /** Screenshot of their site with the widget, e.g. "/pilots/alpine-summit.webp". */
+  /** Screenshot of their site with the widget, e.g. "/pilots/example.webp". */
   screenshot?: { src: string; alt: string };
   /** Link to the customer site, or an internal page such as the demo archive. */
   href?: string;

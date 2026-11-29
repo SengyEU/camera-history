@@ -121,7 +121,7 @@ class Ch_Admin {
 								<input type="text" class="regular-text" id="ch_tenant_slug"
 									name="<?php echo esc_attr( Ch_Client::OPT_SLUG ); ?>"
 									value="<?php echo esc_attr( $slug ); ?>"
-									placeholder="<?php esc_attr_e( 'e.g. alpine-summit', 'camera-history' ); ?>" />
+									placeholder="<?php esc_attr_e( 'e.g. your-resort', 'camera-history' ); ?>" />
 								<p class="description"><?php esc_html_e( 'The plugin connects to Camera History automatically. It never stores an account password.', 'camera-history' ); ?></p>
 							</td>
 						</tr>

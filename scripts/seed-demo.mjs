@@ -5,38 +5,28 @@
 // Použití:
 //   API_BASE=https://camera-history.com/api/v1 DEMO_PASSWORD=... node scripts/seed-demo.mjs
 //
-// Strategie historie (dle GTM spec §4): reálný live-capture workerem.
-// Žádný syntetický backfill (vyrobená historie z jednoho snímku) — prozradilo by se.
-// Kamery = veřejné statické JPEG (Lake Louise, reálné středisko, více úhlů)
-//        + custom WS feed (KiteSport) pro ukázku custom adaptéru a multi-tenancy.
+// Pro úplný reset (smazání starých demo tenantů + MinIO purge) použij
+// `node scripts/reset-demo.mjs --yes`; tento skript jen idempotentně srovnává
+// existující demo tenant s konfigurací.
 //
-// Idempotence: tenant se přihlásí (popř. zaregistruje), chybějící kamery se vytvoří,
-// existující se srovnají s configem (interval + souřadnice). Opakovatelné spuštění neduplikuje.
+// Historie: reálný live-capture workerem, žádný syntetický backfill.
+// Kamery: public-domain NPS JPEGy (Longs Peak, Malaquite Beach, Lake McDonald).
+
+import { DEMO_TENANT, DEMO_CAMERAS, DEMO_GROUP } from "./demo-config.mjs";
 
 const API = (process.env.API_BASE ?? "https://camera-history.com/api/v1").replace(/\/+$/, "");
-const PASSWORD = process.env.DEMO_PASSWORD ?? "Demo-Resort-2026!";
+const PASSWORD = process.env.DEMO_PASSWORD;
+
+if (!PASSWORD) {
+  console.error(`DEMO_PASSWORD is required (password for ${DEMO_TENANT.email}).`);
+  process.exit(1);
+}
 
 const TENANTS = [
   {
-    name: "Alpine Summit Resort",
-    slug: "alpine-summit",
-    email: "owner@alpinesummit.example",
-    cameras: [
-      { name: "Gondola Summit", feedType: "static_url", feedUrl: "https://cams.skilouise.com/cam1.jpg", timezone: "America/Edmonton", latitude: 51.425, longitude: -116.177 },
-      { name: "Glacier Bowl", feedType: "static_url", feedUrl: "https://cams.skilouise.com/cam3.jpg", timezone: "America/Edmonton", latitude: 51.425, longitude: -116.177 },
-      { name: "Lodge Base", feedType: "static_url", feedUrl: "https://cams.skilouise.com/cam6.jpg", timezone: "America/Edmonton", latitude: 51.425, longitude: -116.177 },
-    ],
-    groups: [
-      { name: "Summit", slug: "summit", cameras: ["Gondola Summit", "Glacier Bowl", "Lodge Base"] },
-    ],
-  },
-  {
-    name: "Harbor Kite Beach",
-    slug: "harbor-kite",
-    email: "owner@harborkite.example",
-    cameras: [
-      { name: "Kite Cam", feedType: "custom", feedUrl: "wss://cam.kitesportcentre.com/gl-cam", timezone: "Europe/Prague", latitude: 53.35, longitude: -6.267 },
-    ],
+    ...DEMO_TENANT,
+    cameras: DEMO_CAMERAS,
+    groups: [DEMO_GROUP],
   },
 ];
 
@@ -99,13 +89,25 @@ async function ensureCameras(jar, cfg) {
   for (const cam of cfg.cameras) {
     const live = have.get(cam.name);
     if (live) {
-      // Update pass: existující kameru srovnáme s configem (interval + souřadnice).
+      // Update pass: existující kameru srovnáme s configem.
       // Admin PUT umí částečný patch → posíláme jen skutečně změněná pole.
       const patch = {};
       const fields = [];
       if (live.intervalMinutes !== INTERVAL_MINUTES) {
         patch.intervalMinutes = INTERVAL_MINUTES;
         fields.push("intervalMinutes");
+      }
+      if (cam.feedType !== undefined && live.feedType !== cam.feedType) {
+        patch.feedType = cam.feedType;
+        fields.push("feedType");
+      }
+      if (cam.feedUrl !== undefined && live.feedUrl !== cam.feedUrl) {
+        patch.feedUrl = cam.feedUrl;
+        fields.push("feedUrl");
+      }
+      if (cam.timezone !== undefined && live.timezone !== cam.timezone) {
+        patch.timezone = cam.timezone;
+        fields.push("timezone");
       }
       if (cam.latitude !== undefined && live.latitude !== cam.latitude) {
         patch.latitude = cam.latitude;
@@ -114,6 +116,10 @@ async function ensureCameras(jar, cfg) {
       if (cam.longitude !== undefined && live.longitude !== cam.longitude) {
         patch.longitude = cam.longitude;
         fields.push("longitude");
+      }
+      if (cam.daylightOnly !== undefined && live.daylightOnly !== cam.daylightOnly) {
+        patch.daylightOnly = cam.daylightOnly;
+        fields.push("daylightOnly");
       }
       if (fields.length === 0) {
         existing += 1;
@@ -135,7 +141,7 @@ async function ensureCameras(jar, cfg) {
         activeFrom: "00:00",
         activeTo: "23:59",
         enabled: true,
-        daylightOnly: false,
+        daylightOnly: cam.daylightOnly ?? true,
       },
     });
     if (!res.ok) throw new Error(`create ${cam.name} → ${res.status}: ${await res.text()}`);
@@ -187,6 +193,12 @@ async function ensureGroups(jar, cfg, cameras) {
       }
     } else {
       existing += 1;
+      if (group.name !== g.name) {
+        const patchRes = await call("PATCH", `/admin/groups/${group.id}`, { jar, body: { name: g.name } });
+        if (!patchRes.ok) throw new Error(`rename group ${g.slug} → ${patchRes.status}: ${await patchRes.text()}`);
+        group = { ...group, name: g.name };
+        console.log(`   ~ group ${g.name} (renamed)`);
+      }
     }
     const cameraIds = (g.cameras ?? [])
       .map((n) => nameToId.get(n))
