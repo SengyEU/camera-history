@@ -102,6 +102,25 @@ describe("admin cameras", () => {
     await (app as { close: () => Promise<void> }).close();
   });
 
+  it("accepts Whatsupcams IDs and widget URLs", async () => {
+    const { app } = makeApp();
+    const cookie = await registerAndLogin(app);
+    for (const [name, feedUrl] of [
+      ["Whatsup id", "si_vogel3"],
+      ["Whatsup widget", "https://services.whatsupcams.com/wgt/si_vogel3"],
+    ] as const) {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/v1/admin/cameras",
+        headers: { cookie },
+        payload: { name, feedType: "whatsupcams", feedUrl, intervalMinutes: 15 },
+      });
+      expect(res.statusCode).toBe(201);
+      expect(res.json().camera).toMatchObject({ feedType: "whatsupcams", feedUrl });
+    }
+    await (app as { close: () => Promise<void> }).close();
+  });
+
   it("does not expose a per-camera retention field", async () => {
     const { app } = makeApp();
     const cookie = await registerAndLogin(app);

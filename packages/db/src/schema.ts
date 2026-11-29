@@ -21,6 +21,7 @@ export const feedTypeEnum = pgEnum("feed_type", [
   "rtsp",
   "custom",
   "ipcamlive",
+  "whatsupcams",
 ]);
 
 export const userRoleEnum = pgEnum("user_role", ["owner", "admin"]);

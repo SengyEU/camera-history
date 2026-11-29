@@ -1,4 +1,11 @@
-export type FeedType = "static_url" | "mjpeg" | "hls" | "rtsp" | "custom" | "ipcamlive";
+export type FeedType =
+  | "static_url"
+  | "mjpeg"
+  | "hls"
+  | "rtsp"
+  | "custom"
+  | "ipcamlive"
+  | "whatsupcams";
 export type CameraStatus = "operational" | "delayed" | "offline";
 
 export interface ThemeColors {
@@ -103,6 +110,7 @@ export const FEED_LABELS: Record<FeedType, string> = {
   rtsp: "RTSP (ffmpeg)",
   custom: "Custom WebSocket",
   ipcamlive: "IPCamlive (snapshot)",
+  whatsupcams: "Whatsupcams (snapshot)",
 };
 
 export const FEED_TYPES = Object.keys(FEED_LABELS) as FeedType[];

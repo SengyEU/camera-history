@@ -4,6 +4,7 @@ import { captureMjpeg } from "./mjpeg.js";
 import { captureHls, captureRtsp } from "./ffmpeg.js";
 import { captureCustom } from "./custom.js";
 import { captureIpcamlive } from "./ipcamlive.js";
+import { captureWhatsupcams } from "./whatsupcams.js";
 
 export async function captureBuffer(cam: Camera, cfg: AppConfig): Promise<Buffer> {
   switch (cam.feedType) {
@@ -19,6 +20,11 @@ export async function captureBuffer(cam: Camera, cfg: AppConfig): Promise<Buffer
       return captureCustom(cam.feedUrl, { timeoutMs: cfg.feed.timeoutMs, maxBytes: cfg.feed.maxBytes });
     case "ipcamlive":
       return captureIpcamlive(cam.feedUrl, {
+        timeoutMs: cfg.feed.timeoutMs,
+        maxBytes: cfg.feed.maxBytes,
+      });
+    case "whatsupcams":
+      return captureWhatsupcams(cam.feedUrl, {
         timeoutMs: cfg.feed.timeoutMs,
         maxBytes: cfg.feed.maxBytes,
       });

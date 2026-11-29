@@ -16,7 +16,15 @@ import {
 import type { AppDeps } from "../app.js";
 import { requireAuth } from "../plugins/auth.js";
 
-const FEED_TYPES = ["static_url", "mjpeg", "hls", "rtsp", "custom", "ipcamlive"];
+const FEED_TYPES = [
+  "static_url",
+  "mjpeg",
+  "hls",
+  "rtsp",
+  "custom",
+  "ipcamlive",
+  "whatsupcams",
+];
 const TIME_FORMATS = ["12h", "24h"] as const;
 const RATE_LIMIT = { max: 300, timeWindow: "1 minute" };
 
@@ -29,6 +37,7 @@ function schemeMatches(feedType: string, feedUrl: string): boolean {
     case "custom":
       return feedUrl.startsWith("wss://");
     case "ipcamlive":
+    case "whatsupcams":
       return (
         feedUrl.startsWith("http://") ||
         feedUrl.startsWith("https://") ||

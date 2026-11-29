@@ -63,8 +63,9 @@ Podporované feed types (`cameras.feed_type`) a povinné schéma URL (`cameras.f
 | `rtsp` | `rtsp://` |
 | `custom` | `wss://` |
 | `ipcamlive` | alias (`hotelpuntascario`) nebo `http(s)` player URL |
+| `whatsupcams` | ID (`si_vogel3`), widget URL nebo `http(s)` stránka kamery |
 
-Adaptér `ipcamlive` si z player stránky při každém capture zjistí aktuální snapshot shard (`sNN.ipcamlive.com`), takže přežije přesun kamery na jiný shard. Adaptéry pro `hls` a `rtsp` dekódují stream přes nástroj `ffmpeg` (jehož binárka se volá ze sledovacího procesu). Na serveru proto musí být nainstalovaný:
+Adaptér `ipcamlive` si z player stránky při každém capture zjistí aktuální snapshot shard (`sNN.ipcamlive.com`), takže přežije přesun kamery na jiný shard. Adaptér `whatsupcams` bere ID/widget/stránku a použije veřejný `cdn.whatsupcams.com/snapshot/<id>.jpg`. Adaptéry pro `hls` a `rtsp` dekódují stream přes nástroj `ffmpeg` (jehož binárka se volá ze sledovacího procesu). Na serveru proto musí být nainstalovaný:
 
 ```bash
 sudo apt-get install -y ffmpeg

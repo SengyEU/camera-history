@@ -134,6 +134,13 @@
       "when": 1795881936972,
       "tag": "0018_heavy_masked_marvel",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795945520914,
+      "tag": "0019_numerous_night_thrasher",
+      "breakpoints": true
     }
   ]
 }

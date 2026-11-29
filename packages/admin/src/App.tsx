@@ -425,7 +425,8 @@ function CameraForm({
               <span className="field-hint">
                 Static image fetches a JPEG URL. MJPEG is a motion-JPEG stream. HLS/RTSP use ffmpeg.
                 Custom is a WebSocket that sends JPEG frames. IPCamlive accepts an alias or player
-                URL and resolves the current snapshot automatically.
+                URL and resolves the current snapshot automatically. Whatsupcams accepts a camera
+                ID, widget URL or camera page.
               </span>
             </label>
             <label>
@@ -436,13 +437,21 @@ function CameraForm({
                 placeholder={
                   input.feedType === "ipcamlive"
                     ? "hotelpuntascario or https://www.ipcamlive.com/hotelpuntascario"
-                    : undefined
+                    : input.feedType === "whatsupcams"
+                      ? "si_vogel3 or https://services.whatsupcams.com/wgt/si_vogel3"
+                      : undefined
                 }
                 data-testid="form-feed-url"
               />
               {input.feedType === "ipcamlive" && (
                 <span className="field-hint">
                   Alias or player URL. The worker reads the current snapshot shard on every capture.
+                </span>
+              )}
+              {input.feedType === "whatsupcams" && (
+                <span className="field-hint">
+                  Camera ID, widget URL or camera page. The worker resolves the public Whatsupcams
+                  snapshot.
                 </span>
               )}
             </label>
