@@ -17,9 +17,7 @@ Všechny jsou `static_url`, interval 60 min, `daylightOnly=true`, group „Live 
 
 ## Licence
 
-Zdrojem jsou webkamery **National Park Service**. NPS materiál je obecně public domain; u těchto kamer není third-party credit. Na landingu je uvedeno:
-
-> Demo feeds: Rocky Mountain, Padre Island, and Glacier national parks (NPS, public domain).
+Zdrojem jsou webkamery **National Park Service**. NPS materiál je obecně public domain; u těchto kamer není third-party credit. Landing NPS ani zdroj kamer neuvádí.
 
 NPS logo nepoužívej jako branding a nenaznačuj endorsement. NPS arrowhead je součástí snímku Malaquite Beach; nech ho být.
 

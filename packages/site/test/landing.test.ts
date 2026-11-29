@@ -21,7 +21,8 @@ describe("landing page", () => {
     expect(hero).not.toContain("date=2026-11-13");
     expect(hero).toContain('id="live-demo"');
     expect(hero).not.toMatch(/href="\/group\/demo\/live/);
-    expect(hero).toContain("NPS, public domain");
+    expect(hero).not.toContain("NPS, public domain");
+    expect(hero).not.toContain("Demo feeds");
   });
 
   it("puts How it works in the navigation and anchors the steps section", () => {

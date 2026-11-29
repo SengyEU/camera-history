@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found — Camera History</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f7f9fb" />
+    <style>
+      @font-face {
+        font-family: "Montserrat Variable";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        src: url("/fonts/montserrat-latin-wght-normal.woff2") format("woff2-variations");
+      }
+
+      :root {
+        color-scheme: light;
+        --font-sans: "Montserrat Variable", "Montserrat", ui-sans-serif, system-ui, sans-serif;
+        --color-snow: #f7f9fb;
+        --color-surface: #ffffff;
+        --color-ink: #101828;
+        --color-muted: #5b6b7c;
+        --color-line: #e3e9ef;
+        --color-glacier: #0e7490;
+        --color-glacier-hover: #0b5f76;
+        --color-glacier-weak: #e0f2fe;
+        --radius-md: 8px;
+        --radius-xl: 12px;
+        --space-4: 16px;
+        --space-5: 24px;
+        --space-6: 32px;
+        --space-7: 48px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: var(--space-6);
+        background: var(--color-snow);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+      }
+
+      main {
+        width: 100%;
+        max-width: 560px;
+        padding: clamp(32px, 6vw, 56px);
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-xl);
+        background: var(--color-surface);
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
+        text-align: center;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        color: var(--color-muted);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .brand::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--color-glacier);
+      }
+
+      .code {
+        margin: var(--space-5) 0 0;
+        color: var(--color-glacier);
+        font-size: clamp(72px, 18vw, 112px);
+        font-weight: 800;
+        letter-spacing: -0.06em;
+        line-height: 1;
+      }
+
+      h1 {
+        margin: var(--space-4) 0 0;
+        font-size: clamp(24px, 5vw, 32px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+      }
+
+      p {
+        margin: var(--space-3) 0 0;
+        color: var(--color-muted);
+        font-size: 15px;
+      }
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: var(--space-6);
+        padding: 12px 18px;
+        border-radius: var(--radius-md);
+        background: var(--color-glacier);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      a:hover {
+        background: var(--color-glacier-hover);
+        transform: translateY(-1px);
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--color-glacier);
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        a {
+          transition: none;
+        }
+
+        a:hover {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="brand">Camera History</p>
+      <p class="code" aria-hidden="true">404</p>
+      <h1>This page doesn&rsquo;t exist.</h1>
+      <p>The page you&rsquo;re looking for may have moved or no longer exists.</p>
+      <a href="/">Back to Camera History</a>
+    </main>
+  </body>
+</html>
