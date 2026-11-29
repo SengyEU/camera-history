@@ -10,8 +10,8 @@ lock_job "$NAME"
 started="$(date +%s)"
 day="$(date +%Y-%m-%d)"
 
-log "minio: syncing $MINIO_REMOTE to $STORAGEBOX_REMOTE/minio/org"
-rclone sync "$MINIO_REMOTE" "$STORAGEBOX_REMOTE/minio/org" \
+log "minio: syncing $MINIO_REMOTE to $STORAGEBOX_REMOTE/minio"
+rclone sync "$MINIO_REMOTE" "$STORAGEBOX_REMOTE/minio" \
   --backup-dir "$STORAGEBOX_REMOTE/versions/$day" \
   --fast-list \
   --transfers 4 \

@@ -77,7 +77,7 @@ fi
 
 # 4. Restore images from the Storage Box and verify a sample.
 mkdir -p "$WORK/minio"
-rclone copy "$STORAGEBOX_REMOTE/minio/org" "$WORK/minio" --fast-list --log-level ERROR
+rclone copy "$STORAGEBOX_REMOTE/minio" "$WORK/minio" --fast-list --log-level ERROR
 image_count="$(find "$WORK/minio" -type f | wc -l | tr -d ' ')"
 if [ "$image_count" -lt 1 ]; then
   log "restore: no images restored"

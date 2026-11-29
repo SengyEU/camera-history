@@ -8,7 +8,7 @@
 | Co | Kam |
 |---|---|
 | Restic repo (DB + config) | `sftp:u733398@u733398.your-storagebox.de:/backups/restic` |
-| MinIO mirror | `storagebox:backups/minio/org` |
+| MinIO mirror | `storagebox:backups/minio` (objekty pod `org/`) |
 | Smazané/změněné objekty | `storagebox:backups/versions/YYYY-MM-DD` |
 | SSH klíč | `/root/.ssh/ch_storagebox_ed25519` |
 | Restic heslo | `/root/.config/camera-history/restic-password` (0600) |
@@ -102,7 +102,7 @@ docker exec -i ch-restore-pg pg_restore -U camera -d camera_history \
 ### MinIO
 
 ```bash
-rclone copy storagebox:backups/minio/org /tmp/ch-restore-minio --fast-list
+rclone copy storagebox:backups/minio /tmp/ch-restore-minio --fast-list
 ```
 
 Pro plný restore do MinIO použij `rclone copy` do dočasného MinIO nebo `mc mirror` z lokálního adresáře.
