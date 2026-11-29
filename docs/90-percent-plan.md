@@ -56,7 +56,7 @@ Zbylých 10 % může být obsah, case studies, další jazyky, automatizovaná m
 | DONE-01 | Core SaaS: admin, kamery, skupiny, drag ordering, témata, retention plány, 12/24h formát. |
 | DONE-02 | Stripe sandbox: 7 cen, Managed Payments, daň, customer údaje, 7denní grace, auto-cancel/resume, gating, item sync. |
 | DONE-03 | Brand A2: logotypy, favicony, OG, brand stránka, design systém a `design:check`. |
-| DONE-04 | Landing a deck redesign, live deploy, odstranění demo routes. |
+| DONE-04 | Landing redesign, live deploy, odstranění demo routes. |
 | DONE-05 | Nginx/Cloudflare cache bypass pro mutable obsah a úspěšný cache purge. |
 | DONE-06 | Roadmapa, launch checklist, infrastruktura, privacy/content-safety plán. |
 | DONE-07 | Úklid testovacích Stripe dat a obnovení free slotů na 20/20. |
@@ -202,7 +202,7 @@ Zbylých 10 % může být obsah, case studies, další jazyky, automatizovaná m
 - **Checklist:**
   - [ ] nový server block `camera-history.com`
   - [ ] starý server block 301 path-preserving
-  - [ ] `/admin/`, `/widget/`, `/group/`, `/deck/`, `/deck.pdf` noindex
+  - [ ] `/admin/`, `/widget/`, `/group/` noindex
   - [ ] `/demo/` 410
   - [ ] `nginx -t` a reload
   - [ ] rollback config připraven
@@ -216,7 +216,7 @@ Zbylých 10 % může být obsah, case studies, další jazyky, automatizovaná m
   - [ ] `embed.js` ORIGIN
   - [ ] canonical, OG, Twitter, JSON-LD, sitemap, robots
   - [ ] testy a WordPress plugin defaulty
-  - [ ] README, skripty, screenshoty, deck
+  - [ ] README, skripty, screenshoty
   - [ ] Stripe webhook a return URL v test mode
   - [ ] grep nesmí najít starou doménu
 
@@ -458,7 +458,6 @@ Zbylých 10 % může být obsah, case studies, další jazyky, automatizovaná m
 - **Termín:** 28. 12. 2026
 - **Checklist:**
   - [ ] case study template
-  - [ ] deck refresh
   - [ ] screenshoty a demo video
   - [ ] pricing FAQ
   - [ ] pilot one-pager

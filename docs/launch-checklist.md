@@ -65,7 +65,7 @@ This checklist is executed before public launch, after product features are comp
 
 - [ ] Verify `camera-history.com` in Google Search Console
 - [ ] Submit `https://camera-history.com/sitemap.xml`
-- [ ] Confirm only `/` is indexed; widget/group/admin/deck excluded; `/demo/` returns 410
+- [ ] Confirm only `/` is indexed; widget/group/admin excluded; `/demo/` returns 410
 - [ ] Change of Address from the old property
 - [ ] Check Coverage/Pages and fix unexpected exclusions
 - [ ] Review Core Web Vitals and mobile usability
@@ -106,7 +106,7 @@ This checklist is executed before public launch, after product features are comp
 - [ ] Lead database of 200–500 camera operators with country, type, site, contact and language
 - [ ] Personalised outreach templates + 3–5 follow-ups + opt-out
 - [ ] CRM and UTM/attribution tracking
-- [ ] Demo links, deck, pricing and case-study template ready
+- [ ] Demo links, pricing and case-study template ready
 - [ ] **No paid ads**
 - [ ] **No developer/startup launch sites** (Product Hunt, Betalist, DevHunt, Hacker News, Indie Hackers, Peerlist…)
 - [ ] Niche community plan with self-promotion rules respected

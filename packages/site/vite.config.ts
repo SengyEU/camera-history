@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 const devProxy = {
@@ -16,14 +15,6 @@ export default defineConfig({
       "/group": devProxy,
       "/widget": devProxy,
       "/assets": devProxy,
-    },
-  },
-  build: {
-    rollupOptions: {
-      input: {
-        landing: fileURLToPath(new URL("./index.html", import.meta.url)),
-        deck: fileURLToPath(new URL("./deck/index.html", import.meta.url)),
-      },
     },
   },
   test: {

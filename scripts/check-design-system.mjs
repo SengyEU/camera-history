@@ -25,7 +25,7 @@ for (const dir of scanRoots) {
   };
   walk(join(root, dir));
 }
-for (const file of ["packages/site/index.html", "packages/site/deck/index.html"]) {
+for (const file of ["packages/site/index.html"]) {
   if (existsSync(join(root, file))) scanned.push(join(root, file));
 }
 
@@ -78,7 +78,6 @@ for (const file of scanned) {
 
 const entryImports = {
   "packages/site/src/site.css": "@ch/design/index.css",
-  "packages/site/src/deck.css": "@ch/design/index.css",
   "packages/admin/src/main.tsx": "@ch/design/index.css",
   "packages/web/src/main.tsx": "@ch/design/index.css",
   "packages/crm/src/main.tsx": "@ch/design/index.css",

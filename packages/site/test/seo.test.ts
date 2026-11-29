@@ -6,7 +6,6 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 const landing = read("../index.html");
 const web = read("../../web/index.html");
 const admin = read("../../admin/index.html");
-const deck = read("../deck/index.html");
 const robots = read("../public/robots.txt");
 const sitemap = read("../public/sitemap.xml");
 
@@ -55,7 +54,6 @@ describe("non-public pages are noindex", () => {
   for (const [name, html] of [
     ["widget shell", web],
     ["admin shell", admin],
-    ["deck", deck],
   ] as const) {
     it(`${name} is noindex`, () => {
       expect(html).toContain('<meta name="robots" content="noindex, nofollow" />');

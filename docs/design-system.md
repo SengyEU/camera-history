@@ -7,7 +7,7 @@
 
 ## 1. Principy
 
-- **Montserrat všude** na prvních stranách: landing, deck, admin i widget fallback.
+- **Montserrat všude** na prvních stranách: landing, admin, CRM i widget fallback.
 - **Žádný monospace font.** Technické texty (timestampy, ceny, čísla) používají Montserrat s `font-variant-numeric: tabular-nums`, uppercase a letter-spacingem.
 - **Jediná výjimka:** widget v iframu dědí font hostitelské stránky, aby splynul s cizím webem. Montserrat je jeho fallback při přímém otevření.
 - **Logo, banner, OG image, favicony a screenshoty** jsou obrazové assety; needitují se jako text.
@@ -64,7 +64,7 @@
 
 ### 3.2 Neutrální doplňky
 
-`--color-slate-50: #f1f5f9`, `--color-slate-100: #e2e8f0`, `--color-slate-400: #94a3b8`, `--color-slate-500: #64748b`, `--color-slate-600: #475569` — používat jen pro tmavé/deck plochy a sekundární text, ne jako novou brand paletu.
+`--color-slate-50: #f1f5f9`, `--color-slate-100: #e2e8f0`, `--color-slate-400: #94a3b8`, `--color-slate-500: #64748b`, `--color-slate-600: #475569` — používat jen pro tmavé plochy a sekundární text, ne jako novou brand paletu.
 
 ### 3.3 Widget themes
 
@@ -79,11 +79,7 @@ Widget používá 9 klíčů: `bg`, `surface`, `ink`, `muted`, `line`, `accent`,
 
 Widget-specific: `--widget-frame-bg: #0a0f1a`, `--widget-warning-border: #f59e0b`, `--widget-warning-bg: #fef3c7`, `--widget-warning-ink: #7c2d12`. Social brand tokens: `--social-facebook: #1877f2`, `--social-x: #0f1419`, `--social-whatsapp: #25d366`, `--social-telegram: #229ed9`, `--social-x-dark: #e7e9ea`. Tyto barvy nejsou součástí Camera History palety, jen funkční/partnerské výjimky.
 
-### 3.4 Deck
-
-Deck používá core palette. Siluety hřebene mají `--deck-ridge-1: #0f1a2e`, `--deck-ridge-2: #13223d`, `--deck-ridge-3: #172a4a`. Jsou to jediné deck-specifické barvy.
-
-### 3.5 Zakázané použití
+### 3.4 Zakázané použití
 
 - `#0891b2` na text nebo malé ikony na světlém pozadí (kontrast 3,48:1). Použij `--color-glacier`; na tmavém pozadí je bright povolený.
 - Libovolný monospace font nebo `font-family` mimo tokeny.
@@ -116,7 +112,6 @@ Deck používá core palette. Siluety hřebene mají `--deck-ridge-1: #0f1a2e`, 
 ## 7. Přehled povrchů
 
 - **Landing** `/`: Montserrat, core palette, inline ridge s `--color-glacier-bright`, OG/favicony.
-- **Deck** `/deck/`: Montserrat, core palette, deck ridge tokens; noindex.
 - **Admin** `/admin/`: Montserrat, core palette, dense UI, technical text tabular nums.
 - **CRM** `crm.camera-history.com`: Montserrat, core palette, dense internal tool; status/priority pills, table + pipeline board, right-side detail drawer. No new fonts or colours.
 - **Widget** `/widget/`, `/group/`: host font (výjimka), Montserrat fallback; theme palettes; noindex.
@@ -128,12 +123,12 @@ Deck používá core palette. Siluety hřebene mají `--deck-ridge-1: #0f1a2e`, 
 1. Novou barvu/font/velikost nejdřív přidej do `packages/design/tokens.css` a do tabulky v tomto dokumentu.
 2. Použij `var(--token)`, nikdy literál.
 3. Spusť `npm run design:check`; musí projít spolu s typecheck/test/lint/build.
-4. Výjimky (widget host font, custom theme, sociální sítě, deck ridge) musí být uvedené zde.
-5. Při změně vzhledu aktualizuj screenshoty v `packages/site/public/` a regeneruj deck PDF.
+4. Výjimky (widget host font, custom theme, sociální sítě) musí být uvedené zde.
+5. Při změně vzhledu aktualizuj screenshoty v `packages/site/public/`.
 
 ## 9. Slogany
 
-- **Hlavní tagline:** „Your camera only shows now. We add the history.“ — hero, OG image, deck.
+- **Hlavní tagline:** „Your camera only shows now. We add the history.“ — hero, OG image.
 - **Procesní podslogan:** **„Connect. Archive. Embed.“** — How it works a malý řádek v OG/banner assety.
 
 Trojice `Connect. Archive. Embed.` je závazná pro How it works i brandové assety; nepoužívej staré `Capture / Keep / Embed`.
