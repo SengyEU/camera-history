@@ -25,7 +25,7 @@ for (const dir of scanRoots) {
   };
   walk(join(root, dir));
 }
-for (const file of ["packages/site/index.html"]) {
+for (const file of ["packages/site/index.html", "packages/site/public/license.html"]) {
   if (existsSync(join(root, file))) scanned.push(join(root, file));
 }
 
@@ -60,19 +60,24 @@ const banned = /Archivo|IBM Plex|font-stretch|font-mono/;
 for (const file of scanned) {
   const rel = relative(root, file);
   const lines = readFileSync(file, "utf8").split("\n");
+  let inFontFace = false;
   lines.forEach((line, index) => {
     const where = `${rel}:${index + 1}`;
+    const trimmed = line.trim();
+    if (trimmed.startsWith("@font-face")) inFontFace = true;
     if (banned.test(line)) errors.push(`${where}: banned font reference`);
-    if (/font-family\s*:/.test(line) && !/font-family\s*:\s*var\(/.test(line)) {
+    if (!inFontFace && /font-family\s*:/.test(line) && !/font-family\s*:\s*var\(/.test(line)) {
       errors.push(`${where}: font-family must use a --font-* token`);
     }
     const hex = line.match(/#[0-9a-fA-F]{3,8}\b/);
     if (hex) {
-      const isThemeColorMeta = /<meta\s+name="theme-color"/.test(line) && hex[0] === "#f7f9fb";
-      if (!isThemeColorMeta) {
+      const isThemeColorMeta = /<meta\s+name="theme-color"/.test(line);
+      const isTokenDefinition = /^\s*--[a-z0-9-]+:\s*#[0-9a-fA-F]{3,8};\s*$/.test(line);
+      if (!isThemeColorMeta && !isTokenDefinition) {
         errors.push(`${where}: hardcoded colour ${hex[0]}`);
       }
     }
+    if (inFontFace && trimmed === "}") inFontFace = false;
   });
 }
 

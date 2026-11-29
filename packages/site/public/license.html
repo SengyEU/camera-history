@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Proprietary License and Resale Policy — Camera History</title>
+    <meta name="description" content="Camera History proprietary license, resale policy, and open-source terms." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Camera History" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Proprietary License and Resale Policy — Camera History" />
+    <meta property="og:description" content="Camera History proprietary license, resale policy, and open-source terms." />
+    <meta property="og:url" content="https://camera-history.com/license" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Proprietary License and Resale Policy — Camera History" />
+    <meta name="twitter:description" content="Camera History proprietary license, resale policy, and open-source terms." />
+    <link rel="canonical" href="https://camera-history.com/license" />
+    <style>
+      @font-face {
+        font-family: "Montserrat Variable";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        src: url("fonts/montserrat-latin-wght-normal.woff2") format("woff2-variations");
+      }
+
+      :root {
+        color-scheme: light;
+        --font-sans: "Montserrat Variable", "Montserrat", ui-sans-serif, system-ui, sans-serif;
+        --color-snow: #f7f9fb;
+        --color-surface: #ffffff;
+        --color-ink: #101828;
+        --color-muted: #5b6b7c;
+        --color-line: #e3e9ef;
+        --color-night: #0b1220;
+        --color-glacier: #0e7490;
+        --color-glacier-hover: #0b5f76;
+        --color-glacier-weak: #e0f2fe;
+        --color-on-night: #f1f5f9;
+        --color-on-night-muted: #94a3b8;
+        --color-on-night-soft: #cbd5e1;
+        --color-on-accent: #ffffff;
+        --radius-md: 8px;
+        --radius-xl: 12px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 24px;
+        --space-6: 32px;
+        --space-7: 48px;
+        --space-8: 64px;
+        --space-9: 96px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--color-snow);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+
+      a {
+        color: var(--color-glacier-hover);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+
+      .shell {
+        width: calc(100% - 48px);
+        max-width: 1040px;
+        margin-inline: auto;
+      }
+
+      header {
+        background: var(--color-night);
+        color: var(--color-on-night);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        min-height: 68px;
+      }
+
+      .brand {
+        color: var(--color-on-night);
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .brand span {
+        color: var(--color-on-night-muted);
+        font-weight: 500;
+      }
+
+      .back {
+        color: var(--color-on-night-soft);
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .hero {
+        padding: var(--space-8) 0 var(--space-7);
+        background: var(--color-night);
+        color: var(--color-on-night);
+      }
+
+      .hero h1 {
+        max-width: 760px;
+        margin: 0;
+        font-size: clamp(34px, 5vw, 56px);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.04;
+      }
+
+      .hero p {
+        max-width: 720px;
+        margin: var(--space-5) 0 0;
+        color: var(--color-on-night-soft);
+        font-size: 16px;
+      }
+
+      .meta {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 6px 18px;
+        max-width: 720px;
+        margin: var(--space-6) 0 0;
+        padding: var(--space-4) 0 0;
+        border-top: 1px solid rgba(226, 232, 240, 0.18);
+        color: var(--color-on-night-soft);
+        font-size: 13px;
+      }
+
+      .meta dt {
+        color: var(--color-on-night-muted);
+      }
+
+      .meta dd {
+        margin: 0;
+      }
+
+      .meta a {
+        color: var(--color-on-night);
+      }
+
+      main {
+        padding: var(--space-8) 0 var(--space-9, 96px);
+      }
+
+      .legal {
+        max-width: 820px;
+        padding: clamp(24px, 4vw, 56px);
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-xl);
+        background: var(--color-surface);
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
+      }
+
+      .legal h2 {
+        margin: var(--space-7) 0 var(--space-3);
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+
+      .legal h2:first-child {
+        margin-top: 0;
+      }
+
+      .legal p {
+        margin: 0 0 var(--space-3);
+      }
+
+      .legal p a,
+      .legal li a {
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+
+      .legal ul,
+      .legal ol {
+        margin: 0 0 var(--space-4);
+        padding-left: 1.35em;
+      }
+
+      .legal li {
+        margin-bottom: 6px;
+      }
+
+      .legal .note {
+        padding: var(--space-4);
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-md);
+        background: var(--color-snow);
+        color: var(--color-muted);
+        font-size: 14px;
+      }
+
+      .legal .gpl {
+        border-left: 3px solid var(--color-glacier);
+        padding-left: var(--space-4);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: var(--space-6);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 17px;
+        border: 1px solid var(--color-glacier);
+        border-radius: var(--radius-md);
+        background: var(--color-glacier);
+        color: var(--color-on-accent);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .button:hover {
+        background: var(--color-glacier-hover);
+        text-decoration: none;
+      }
+
+      .button.secondary {
+        background: var(--color-surface);
+        color: var(--color-glacier-hover);
+        border-color: var(--color-line);
+      }
+
+      .button.secondary:hover {
+        background: var(--color-glacier-weak);
+      }
+
+      footer {
+        padding: var(--space-6) 0;
+        border-top: 1px solid var(--color-line);
+        color: var(--color-muted);
+        font-size: 13px;
+      }
+
+      footer .shell {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          width: calc(100% - 32px);
+        }
+
+        .header-inner {
+          min-height: 60px;
+        }
+
+        .hero {
+          padding: 56px 0 40px;
+        }
+
+        .legal {
+          padding: 24px 18px;
+        }
+
+        .meta {
+          grid-template-columns: 1fr;
+          gap: 2px;
+        }
+
+        .meta dt {
+          margin-top: 8px;
+        }
+      }
+
+      @media print {
+        @page {
+          size: A4;
+          margin: 18mm 18mm 18mm;
+          @bottom-center {
+            content: "Camera History · camera-history.com/license · " counter(page) " / " counter(pages);
+            color: var(--color-muted);
+            font-family: var(--font-sans);
+            font-size: 8pt;
+          }
+        }
+
+        body {
+          background: var(--color-surface);
+          font-size: 9.5pt;
+          line-height: 1.45;
+        }
+
+        header,
+        footer,
+        .no-print {
+          display: none !important;
+        }
+
+        .hero {
+          padding: 0 0 8mm;
+          background: var(--color-surface);
+          color: var(--color-ink);
+        }
+
+        .hero h1 {
+          font-size: 24pt;
+        }
+
+        .hero p {
+          color: var(--color-muted);
+          font-size: 10pt;
+        }
+
+        .meta {
+          margin-top: 6mm;
+          padding-top: 4mm;
+          border-top-color: var(--color-line);
+          color: var(--color-muted);
+        }
+
+        .meta dt {
+          color: var(--color-muted);
+        }
+
+        .meta a {
+          color: var(--color-ink);
+        }
+
+        main {
+          padding: 0;
+        }
+
+        .legal {
+          max-width: none;
+          padding: 0;
+          border: 0;
+          box-shadow: none;
+        }
+
+        .legal h2 {
+          margin: 6mm 0 2mm;
+          font-size: 13pt;
+          break-after: avoid;
+        }
+
+        .legal p,
+        .legal li {
+          orphans: 3;
+          widows: 3;
+        }
+
+        .legal li,
+        .legal .note,
+        .legal .gpl {
+          break-inside: avoid;
+        }
+
+        .legal .note {
+          background: var(--color-snow);
+        }
+
+        a {
+          color: var(--color-ink);
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell header-inner">
+        <span class="brand">Camera <span>History</span></span>
+        <a class="back" href="/">Back to camera-history.com</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="shell">
+        <h1>Proprietary License and Resale Policy</h1>
+        <p>
+          This license governs the use of Camera History and makes any resale or other transfer to a third party
+          subject to the Provider’s prior written consent.
+        </p>
+        <dl class="meta">
+          <dt>Version</dt>
+          <dd>1.0 — effective 29 November 2026</dd>
+          <dt>Provider</dt>
+          <dd>Camera History</dd>
+          <dt>Contact</dt>
+          <dd>
+            <a href="mailto:marek@camera-history.com">marek@camera-history.com</a> ·
+            <a href="mailto:support@camera-history.com">support@camera-history.com</a>
+          </dd>
+        </dl>
+      </div>
+    </section>
+
+    <main>
+      <div class="shell">
+        <article class="legal">
+          <p class="note">
+            Camera History is currently in pilot operation. Full registered business name, registered office,
+            company ID and VAT ID will be published before paid subscriptions are enabled.
+          </p>
+
+          <div class="actions no-print">
+            <a class="button" href="/license.pdf">Download PDF</a>
+            <a class="button secondary" href="/">Back to Camera History</a>
+          </div>
+
+          <h2>1. Definitions</h2>
+          <p>
+            <strong>“Product”</strong> means the Camera History software and services, including the hosted
+            application, camera administration, image archive, camera groups, public widget and group widget,
+            WordPress plugin, embed code, documentation, and updates.
+          </p>
+          <p>
+            <strong>“Customer”</strong> means the person or entity that registers for, accesses, or uses the
+            Product under a Pilot, Subscription, or other written agreement.
+          </p>
+          <p>
+            <strong>“Pilot”</strong> means free access to the Product for evaluation, granted by the Provider.
+          </p>
+          <p>
+            <strong>“Subscription”</strong> means the contract under which the Customer uses the Product, whether
+            paid or free.
+          </p>
+          <p>
+            <strong>“End User”</strong> means a visitor who views the Product through a widget or public page on
+            the Customer’s website.
+          </p>
+          <p>
+            <strong>“Resale”</strong> means any sale, resale, rental, lease, sublicense, distribution, white-label,
+            OEM, bundling, or otherwise making available of the Product to any third party, whether for
+            consideration or not.
+          </p>
+          <p>
+            <strong>“Affiliate”</strong> means an entity that controls, is controlled by, or is under common
+            control with the Customer.
+          </p>
+          <p>
+            <strong>“Control”</strong> means the direct or indirect power to direct the management and policies of
+            an entity, whether through ownership of more than 50% of voting rights or otherwise.
+          </p>
+          <p>
+            <strong>“Customer Content”</strong> means camera feeds, images, and other content submitted by the
+            Customer.
+          </p>
+          <p>
+            <strong>“Package”</strong> means the camera, storage, and other limits applicable to the Customer’s
+            Subscription or Pilot.
+          </p>
+
+          <h2>2. Acceptance and license grant</h2>
+          <p>
+            <strong>Acceptance.</strong> By accessing or using the Product, the Customer accepts this license. If
+            the Customer does not agree, the Customer must not use the Product.
+          </p>
+          <p>
+            The Provider grants the Customer a limited, non-exclusive license to use the Product for the Customer’s
+            cameras and websites and, where permitted under Section 3, for the websites of the Customer’s clients.
+            The license is non-transferable except as permitted by Section 10 and revocable in accordance with
+            Section 9.
+          </p>
+          <p>The license includes:</p>
+          <ul>
+            <li>creating and managing the Customer’s cameras;</li>
+            <li>storing and viewing the Customer’s image archive;</li>
+            <li>creating camera groups;</li>
+            <li>embedding the widget or group widget on the Customer’s website or a client website permitted under
+              Section 3;</li>
+            <li>using the WordPress plugin on the Customer’s website;</li>
+          </ul>
+          <p>
+            End Users may view the widget on the Customer’s website as intended. This does not grant End Users any
+            license to the Product.
+          </p>
+          <p>
+            The Product is provided as a hosted service. No copy of the hosted software is sold or transferred to
+            the Customer. The WordPress plugin is subject to the open-source license described in Section 7. The
+            embed code may be used solely to embed the Product on the Customer’s websites and may not be
+            redistributed as standalone code or used to embed any other service.
+          </p>
+
+          <h2>3. No resale without consent</h2>
+          <p>
+            <strong>The Customer may not sell, resell, rent, lease, sublicense, distribute, white-label, or
+            otherwise make the Product available to any other person without the Provider’s prior written
+            consent.</strong>
+          </p>
+          <p>This prohibition includes:</p>
+          <ul>
+            <li>giving any third party outside the Customer’s Affiliates access to the Customer’s account;</li>
+            <li>building a separate service on top of the Product;</li>
+            <li>incorporating the Product into another product or bundle;</li>
+            <li>providing embed access to a third party for further use;</li>
+            <li>operating the Product for the Customer’s clients without a separate subscription for each client
+              website or the Provider’s prior written consent;</li>
+            <li>transferring the account or license to another person without consent.</li>
+          </ul>
+          <p>
+            Embedding the widget on the Customer’s website and showing it to End Users is <strong>not</strong>
+            Resale.
+          </p>
+          <p>
+            The Customer’s Affiliates may use the Product under the Customer’s account, provided the Customer
+            remains responsible for their compliance. This is not Resale.
+          </p>
+          <p>
+            An agency managing websites for multiple clients must have either a separate subscription for each
+            client website or the Provider’s prior written consent.
+          </p>
+          <p>Consent under this section:</p>
+          <ul>
+            <li>must be in a separate written agreement;</li>
+            <li>applies only to the scope expressly stated in it;</li>
+            <li>is non-exclusive and revocable in accordance with that agreement, or on 30 days’ notice if the
+              agreement is silent;</li>
+            <li>does not permit further Resale;</li>
+            <li>may be subject to fees, branding, support, liability, and other conditions.</li>
+          </ul>
+          <p>
+            The agreement may be concluded electronically. Email correspondence alone is not consent.
+          </p>
+          <p>
+            A subscription, payment, or inquiry does not by itself constitute consent to Resale. The Provider may
+            refuse consent for legitimate business reasons, including brand, quality, support, or conflict
+            concerns.
+          </p>
+          <p>
+            Any attempted or completed Resale without consent is unauthorized and a material breach of this
+            license. The Provider may suspend or terminate access and claim damages.
+          </p>
+
+          <h2>4. Other restrictions</h2>
+          <p>The Customer must not:</p>
+          <ul>
+            <li>copy, modify, or translate the Product except as expressly permitted by this license, an open-source
+              license, or mandatory law;</li>
+            <li>reverse engineer or decompile the source code, or circumvent technical protection measures or access
+              controls, except as permitted by an open-source license or mandatory law;</li>
+            <li>bypass Package limits, technical restrictions, or security controls;</li>
+            <li>use the Product to build a competing service;</li>
+            <li>scrape, download, or bulk-export data of other customers or third parties;</li>
+            <li>remove Camera History branding, copyright, or license notices from the hosted Product;</li>
+            <li>share login credentials with anyone outside the Customer’s Affiliates, or use one account for
+              multiple legal entities outside the Customer’s Affiliates;</li>
+            <li>use the Product in violation of law or third-party rights.</li>
+          </ul>
+
+          <h2>5. Customer content and cameras</h2>
+          <p>
+            The Customer is responsible for ensuring that it has the right to capture, process, store, display,
+            and create derived images from its Customer Content, and for complying with applicable law.
+          </p>
+          <p>
+            The Customer grants the Provider a license to capture, store, process, display, and create derived
+            images from Customer Content as necessary to provide the Product. This content license
+            lasts for the duration of the license and, for backup retention only, for the period in which backups
+            are retained under the Provider’s backup policy, currently up to 12 months.
+          </p>
+          <p>
+            The Customer must not submit Customer Content that infringes third-party rights or violates the law.
+          </p>
+
+          <h2>6. Intellectual property</h2>
+          <p>
+            All rights in the Product, source code, design, documentation, and trademarks remain with the Provider,
+            except for open-source components, which are governed by their own licenses. The Customer receives no
+            rights to Camera History trademarks, logos, or names.
+          </p>
+          <p>
+            The Provider may use Customer feedback and suggestions without restriction or compensation.
+          </p>
+
+          <h2>7. Open-source components</h2>
+          <p>
+            The Product may include open-source components. Their licenses apply to those components and prevail
+            over this license to the extent required by the applicable license.
+          </p>
+          <p class="gpl">
+            <strong>WordPress plugin.</strong> The WordPress plugin distributed as part of the Product is licensed
+            under the GNU General Public License v2.0 or later. Nothing in this license restricts any rights granted
+            to the Customer under the GPL. The resale restrictions in Section 3 apply to the hosted Camera History
+            service and not to the GPL-licensed plugin code.
+          </p>
+          <p>
+            For the avoidance of doubt, the WordPress plugin source code may be copied, modified, and redistributed
+            under the terms of the GPL. The source code is available where the plugin is distributed or on request
+            from the Provider.
+          </p>
+
+          <h2>8. Warranties and disclaimer</h2>
+          <p>
+            Subject to Section 7, the Provider warrants that it has the right to grant this license. Except for that
+            warranty, the Product is provided “as is” and “as available” to the maximum extent permitted by law.
+            The Provider gives no other warranty under this license. Service warranties, support, and liability are
+            governed by separate Terms of Service or Consumer Terms, as applicable.
+          </p>
+
+          <h2>9. Term and termination</h2>
+          <p>
+            This license remains in effect for the duration of the active Subscription, Pilot access, or other
+            agreed right to use the Product.
+          </p>
+          <p>
+            The Provider may terminate the license for a material breach if the Customer fails to cure the breach
+            within 15 calendar days of written notice. Notice may be given by email: to the Customer at the
+            Customer’s contact email, and to the Provider at
+            <a href="mailto:marek@camera-history.com">marek@camera-history.com</a>. A notice is deemed received on
+            the next business day after it is sent, unless the sender receives a delivery failure notification. The
+            Provider may terminate immediately for Resale without consent, intellectual-property breach, unlawful
+            use, or a breach that cannot reasonably be cured.
+          </p>
+          <p>
+            The Provider may suspend access without terminating this license if necessary to prevent a security
+            incident, unlawful use, or material harm to the Product, the Provider, or third parties. Where
+            practicable, the Provider will notify the Customer before suspending access. The Provider will limit
+            the suspension to what is necessary, review it within 5 business days, and restore access without undue
+            delay. A suspension does not extend the Subscription term.
+          </p>
+          <p>
+            After termination, the Customer must stop using the Product, remove all widgets and embed code, and
+            prevent further access. This does not require the Customer to delete GPL-licensed plugin code, which
+            may be retained and used under the GPL. Termination does not affect claims for damages.
+          </p>
+
+          <h2>10. Assignment</h2>
+          <p>
+            The Customer may not assign this license or transfer the account without the Provider’s prior written
+            consent. A change of Control that results in a competitor of the Provider acquiring Control of the
+            Customer requires consent. A transfer in connection with the sale of the Customer’s business or a
+            part of it constituting a separate organizational unit requires the Provider’s prior written consent.
+          </p>
+          <p>
+            The Provider may assign this license to an affiliate or a successor in connection with a merger,
+            acquisition, or sale of substantially all assets, with at least 30 days’ prior notice to the Customer.
+          </p>
+
+          <h2>11. Governing law</h2>
+          <p>
+            This license is governed by the laws of the Czech Republic. Disputes will be resolved by the competent
+            courts of the Czech Republic, unless mandatory law provides otherwise.
+          </p>
+          <p>
+            This license governs intellectual-property and use rights. Commercial terms, consumer rights, and
+            data-protection terms are set out in the related documents below.
+          </p>
+
+          <h2>12. General</h2>
+          <p>
+            <strong>Changes.</strong> The Provider may publish a new version of this license. A new version applies
+            to use of the Product after its effective date. If a change materially affects the Customer’s rights or
+            obligations, the Provider will give at least 30 days’ notice by email, in the Product, and on the
+            license page. A Customer who does not agree may terminate in accordance with the Terms of Service or
+            Consumer Terms, as applicable, or stop using the Product before the effective date. Continued use of
+            the Product after the effective date constitutes acceptance of the new version, subject to mandatory
+            law. Where mandatory law requires the Customer’s express consent to a change, the Provider will request
+            it and the change will not apply to that Customer until consent is given. Termination, refunds, and
+            changes to commercial terms are governed by the Terms of Service or Consumer Terms, as applicable.
+            Previous versions are available on request. Changes do not override a separate written agreement signed
+            by the Provider and the Customer that expressly covers the same subject matter.
+          </p>
+          <p>
+            <strong>Interpretation.</strong> This license is concluded in English. Headings are for convenience
+            only. “Including” means including without limitation. “Business day” means a day other than a Saturday,
+            Sunday, or public holiday in the Czech Republic.
+          </p>
+          <p>
+            If any provision of this license is invalid or unenforceable, the remaining provisions remain in effect.
+            The restrictions in Sections 3 and 4, the backup retention rights in Section 5, the
+            intellectual-property provisions in Section 6, the warranty provisions in Section 8, Section 11,
+            and this section survive termination. A failure to enforce a provision is not a waiver.
+          </p>
+
+          <h2>13. Contact</h2>
+          <p>
+            Questions about this license or resale consent:
+            <a href="mailto:marek@camera-history.com">marek@camera-history.com</a>. General support:
+            <a href="mailto:support@camera-history.com">support@camera-history.com</a>.
+          </p>
+          <p>
+            Reseller requests: please use the subject line “Camera History — reseller request”.
+          </p>
+
+          <h2>14. Related documents</h2>
+          <p>
+            These documents govern commercial and data-protection matters and are not part of this license:
+          </p>
+          <ul>
+            <li><a href="/terms">Terms of Service (business customers)</a></li>
+            <li><a href="/consumer-terms">Consumer Terms</a></li>
+            <li><a href="/privacy">Privacy Notice</a></li>
+            <li><a href="/dpa">Data Processing Agreement</a></li>
+          </ul>
+          <p>
+            If the Customer is a consumer, the Consumer Terms apply as a separate agreement in addition to this
+            license and prevail where required by mandatory law.
+          </p>
+          <p>
+            If there is a conflict, this license prevails as to the scope of the license grant and
+            intellectual-property rights, the Terms of Service or Consumer Terms, as applicable, prevail as to
+            acceptable use, commercial, and consumer matters, and the DPA, where applicable, prevails as to data
+            processing.
+          </p>
+        </article>
+      </div>
+    </main>
+
+    <footer>
+      <div class="shell">
+        <span>© 2026 Camera History</span>
+        <span><a href="/">camera-history.com</a> · <a href="mailto:support@camera-history.com">support@camera-history.com</a></span>
+      </div>
+    </footer>
+  </body>
+</html>
